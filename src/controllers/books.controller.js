@@ -1,13 +1,75 @@
 import { prisma } from "../db.js";
 
-// GET /books — Алхам 7
+// Seminar 9 — Алхам 2, 4, 5: шүүлтүүр (where) бэлдэх
+function buildWhere(query) {
+  const where = {};
+
+  if (query.authorId) {
+    const id = Number(query.authorId);
+    if (Number.isNaN(id)) {
+      throw { status: 400, message: "authorId тоо байх ёстой" };
+    }
+    where.authorId = id;
+  }
+  if (query.available) {
+    where.isAvailable = query.available === "true";
+  }
+
+  // Алхам 4 — хайлт
+  if (query.q) {
+    where.title = { contains: query.q, mode: "insensitive" };
+  }
+  if (query.author) {
+    where.author = {
+      name: { contains: query.author, mode: "insensitive" }
+    };
+  }
+
+  // Алхам 5 — үнийн хүрээ
+  const price = {};
+  if (query.minPrice) {
+    const min = Number(query.minPrice);
+    if (Number.isNaN(min)) {
+      throw { status: 400, message: "minPrice тоо байх ёстой" };
+    }
+    price.gte = min;
+  }
+  if (query.maxPrice) {
+    const max = Number(query.maxPrice);
+    if (Number.isNaN(max)) {
+      throw { status: 400, message: "maxPrice тоо байх ёстой" };
+    }
+    price.lte = max;
+  }
+
+  if (Object.keys(price).length > 0) {
+    where.price = price;
+  }
+
+  return where;
+}
+
+// Seminar 9 — Алхам 6: эрэмбэлэх (orderBy) бэлдэх
+function buildOrderBy(query) {
+  const allowed = ["title", "price", "createdAt"];
+  const sort = allowed.includes(query.sort) ? query.sort : "createdAt";
+  const order = query.order === "asc" ? "asc" : "desc";
+  return { [sort]: order };
+}
+
+// GET /books — шүүх, хайх, эрэмбэлэх
 export async function getAllBooks(req, res) {
   try {
     const books = await prisma.book.findMany({
+      where: buildWhere(req.query),
+      orderBy: buildOrderBy(req.query),
       include: { author: true },
     });
     res.status(200).json(books);
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
     res.status(500).json({ message: "Номуудыг авахад алдаа гарлаа" });
   }
 }
@@ -49,7 +111,7 @@ export async function getBookById(req, res) {
   }
 }
 
-// POST /books — Алхам 8
+// POST /books
 export async function createBook(req, res) {
   try {
     const { title, price, authorId } = req.body;
