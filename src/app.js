@@ -1,18 +1,24 @@
 import express from "express";
-import booksRouter from "./routes/books.router.js"; // .js өргөтгөлтэй байх ёстой
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
+import fs from "node:fs";
+import booksRouter from "./routes/books.router.js";
+import authorsRouter from "./routes/authors.router.js";
 import { logger } from "./middlewares/logger.js";
 import { notFound, errorHandler } from "./middlewares/error.js";
 
 const app = express();
 
-// 1. Бэлтгэл хэсэг: Parser болон Logger хамгийн дээр
 app.use(express.json());
 app.use(logger);
 
-// 2. Ажил хэсэг: Router-ийг "/books" префикстэй холбох
-app.use("/books", booksRouter);
+// Seminar 11 — /docs холбох (route-уудаас өмнө, 404-ийн өмнө)
+const spec = YAML.parse(fs.readFileSync("./openapi.yaml", "utf8"));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(spec));
 
-// 3. Цэвэрлэгээ хэсэг: 404 болон Error handler хамгийн доор
+app.use("/books", booksRouter);
+app.use("/authors", authorsRouter);
+
 app.use(notFound);
 app.use(errorHandler);
 
