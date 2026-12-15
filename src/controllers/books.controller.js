@@ -1,6 +1,6 @@
 import { prisma } from "../db.js";
 
-// Seminar 9 — Алхам 2, 4, 5: шүүлтүүр (where) бэлдэх
+// Seminar 9 — шүүлтүүр (where) бэлдэх
 function buildWhere(query) {
   const where = {};
 
@@ -15,7 +15,6 @@ function buildWhere(query) {
     where.isAvailable = query.available === "true";
   }
 
-  // Алхам 4 — хайлт
   if (query.q) {
     where.title = { contains: query.q, mode: "insensitive" };
   }
@@ -25,7 +24,6 @@ function buildWhere(query) {
     };
   }
 
-  // Алхам 5 — үнийн хүрээ
   const price = {};
   if (query.minPrice) {
     const min = Number(query.minPrice);
@@ -49,7 +47,7 @@ function buildWhere(query) {
   return where;
 }
 
-// Seminar 9 — Алхам 6: эрэмбэлэх (orderBy) бэлдэх
+// Seminar 9 — эрэмбэлэх (orderBy) бэлдэх
 function buildOrderBy(query) {
   const allowed = ["title", "price", "createdAt"];
   const sort = allowed.includes(query.sort) ? query.sort : "createdAt";
@@ -57,15 +55,40 @@ function buildOrderBy(query) {
   return { [sort]: order };
 }
 
-// GET /books — шүүх, хайх, эрэмбэлэх
+// Seminar 10 — Алхам 1: page, limit унших
+function getPaging(query) {
+  const page = Math.max(1, Number(query.page) || 1);
+  const limit = Math.min(50, Number(query.limit) || 10);
+  return { page, limit, skip: (page - 1) * limit };
+}
+
+// GET /books — шүүх, хайх, эрэмбэлэх, хуудаслах
 export async function getAllBooks(req, res) {
   try {
-    const books = await prisma.book.findMany({
-      where: buildWhere(req.query),
-      orderBy: buildOrderBy(req.query),
-      include: { author: true },
+    // Алхам 2 — skip, take
+    const { page, limit, skip } = getPaging(req.query);
+    const where = buildWhere(req.query);
+    const orderBy = buildOrderBy(req.query);
+
+    // Алхам 3 — нийт тоо (count-д findMany-тэй ижил where)
+    const [books, total] = await Promise.all([
+      prisma.book.findMany({
+        where,
+        orderBy,
+        skip,
+        take: limit,
+        include: { author: true },
+      }),
+      prisma.book.count({ where }),
+    ]);
+
+    const pages = Math.ceil(total / limit);
+
+    // Алхам 4 — meta-тай хариу
+    res.status(200).json({
+      data: books,
+      meta: { page, limit, total, pages },
     });
-    res.status(200).json(books);
   } catch (error) {
     if (error.status) {
       return res.status(error.status).json({ message: error.message });
