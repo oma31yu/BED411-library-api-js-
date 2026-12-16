@@ -3,5 +3,6 @@ export function notFound(req, res, next) {
 }
 
 export function errorHandler(err, req, res, next) {
-  res.status(500).json({ message: err.message });
+  // Seminar 9: алдаанд status байвал (жишээ нь 400) түүнийг ашиглана
+  res.status(err.status || 500).json({ message: err.message });
 }

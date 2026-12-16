@@ -1,8 +1,8 @@
 import express from "express";
-import { 
-  getAllBooks, 
-  searchBooks, 
-  getBookById, 
+import {
+  getAllBooks,
+  searchBooks,
+  getBookById,
   createBook,
   updateBook,
   deleteBook
@@ -10,7 +10,6 @@ import {
 
 const router = express.Router();
 
-// Чухал: /search хаягийг /:id-аас ДЭЭР нь бичих ёстой
 router.get("/search", searchBooks);
 router.get("/", getAllBooks);
 router.get("/:id", getBookById);
