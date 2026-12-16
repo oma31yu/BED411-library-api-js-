@@ -27,12 +27,18 @@ export const listQuerySchema = z.object({
   maxPrice: z.coerce.number().optional()
 });
 
+// Seminar 14 — /authors хуудаслалт
+export const pageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10)
+});
+
 export const idParams = z.object({
   id: z.coerce.number().int().positive()
 });
 
-// Алхам 3 — z.infer-ээр төрөл гаргах
 export type CreateBook = z.infer<typeof createBookSchema>;
 export type UpdateBook = z.infer<typeof updateBookSchema>;
 export type ListQuery = z.infer<typeof listQuerySchema>;
 export type IdParams = z.infer<typeof idParams>;
+export type PageQuery = z.infer<typeof pageQuerySchema>;
