@@ -1,5 +1,6 @@
-import { prisma } from "../src/db.js";
+import { PrismaClient } from "@prisma/client";
 
+const prisma = new PrismaClient();
 const bat = await prisma.author.create({
   data: { name: "Бат", email: "bat@mail.mn" }
 });

@@ -30,3 +30,9 @@ export const listQuerySchema = z.object({
 export const idParams = z.object({
   id: z.coerce.number().int().positive()
 });
+
+// Алхам 3 — z.infer-ээр төрөл гаргах
+export type CreateBook = z.infer<typeof createBookSchema>;
+export type UpdateBook = z.infer<typeof updateBookSchema>;
+export type ListQuery = z.infer<typeof listQuerySchema>;
+export type IdParams = z.infer<typeof idParams>;
